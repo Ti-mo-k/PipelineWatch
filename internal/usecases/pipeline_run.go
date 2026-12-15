@@ -6,16 +6,20 @@ import (
 	"fmt"
 
 	"github.com/Ti-mo-k/PipelineWatch/internal/domain"
-	"github.com/Ti-mo-k/PipelineWatch/internal/repository"
 )
 
-type PipelineRunUsecase struct {
-	PipelineRepo *repository.PipelineRunRepository
+// pipelineRunStore is the persistence surface the use case needs.
+// The concrete repository already implements it, and tests supply a fake.
+type pipelineRunStore interface {
+	Create(ctx context.Context, req domain.CreatePipelineRunRequest) (domain.PipelineRun, error)
+	List(ctx context.Context, filter domain.ListPipelineRunsFilter) ([]domain.PipelineRun, error)
 }
 
-func NewPipelineRunUsecase(
-	repo *repository.PipelineRunRepository,
-) *PipelineRunUsecase {
+type PipelineRunUsecase struct {
+	PipelineRepo pipelineRunStore
+}
+
+func NewPipelineRunUsecase(repo pipelineRunStore) *PipelineRunUsecase {
 	return &PipelineRunUsecase{
 		PipelineRepo: repo,
 	}
